@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarea 1: Análisis del Internet of Behaviors (IoB) - Grupo 3</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-deep: #0b192f;
+            --bg-card: rgba(17, 34, 64, 0.75);
+            --accent-mint: #64ffda;
+            --text-white: #e6f1ff;
+            --text-body: #a8b2d1;
+            --border-radius: 16px;
+            /* Se mantiene la variable pero ya no afectará animaciones de entrada */
+            --transition: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-deep);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(100, 255, 218, 0.03) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(2, 12, 27, 0.8) 0px, transparent 50%);
+            color: var(--text-body);
+            line-height: 1.9;
+            font-size: 16px;
+            overflow-x: hidden;
+            /* Asegura que el fondo cubra todo al imprimir/convertir */
+            -webkit-print-color-adjust: exact; 
+            print-color-adjust: exact;
+        }
+
+        h1, h2, h3, h4, h5 { font-family: 'Poppins', sans-serif; color: var(--text-white); font-weight: 700; }
+        
+        strong { color: var(--text-white); font-weight: 600; }
+        
+        a { color: var(--accent-mint); text-decoration: none; position: relative; }
+        /* Se eliminaron efectos hover complejos para PDF */
+
+        .glass-panel {
+            background: var(--bg-card);
+            /* Backdrop filter puede dar problemas en algunos conversores PDF, 
+               pero se deja por petición de diseño. Si sale gris, quita esta línea. */
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            border-radius: var(--border-radius);
+            box-shadow: 0 15px 35px -10px rgba(2, 12, 27, 0.6);
+            padding: 3rem;
+            margin-bottom: 2rem;
+            page-break-inside: avoid; /* Evita que las cajas se corten entre páginas */
+        }
+
+        .hero {
+            min-height: 80vh; /* Reducido un poco para PDF */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--accent-mint), transparent);
+            opacity: 0.08; /* Opacidad fija ligeramente mayor para visibilidad estática */
+            z-index: 0;
+            filter: blur(50px);
+        }
+        /* Animaciones eliminadas, posiciones fijas mantenidas */
+        .shape-1 { width: 400px; height: 400px; top: -100px; left: -100px; }
+        .shape-2 { width: 300px; height: 300px; bottom: 0; right: -50px; }
+        
+        .hero-content { z-index: 2; max-width: 900px; }
+
+        .course-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border: 1px solid var(--accent-mint);
+            background: rgba(100, 255, 218, 0.1);
+            border-radius: 50px;
+            color: var(--accent-mint);
+            font-family: 'Inter', monospace;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(100, 255, 218, 0.2);
+        }
+
+        .main-title {
+            font-size: clamp(3rem, 7vw, 5.5rem);
+            line-height: 1.1;
+            margin-bottom: 2rem;
+            background: linear-gradient(to bottom right, #e6f1ff 50%, #8892b0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            /* Fallback para impresión si el gradiente de texto falla */
+            color: #e6f1ff; 
+        }
+        
+        .main-title span {
+            color: var(--accent-mint);
+            -webkit-text-fill-color: var(--accent-mint);
+            text-shadow: 0 0 30px rgba(100, 255, 218, 0.3);
+        }
+
+        .hero-desc {
+            font-size: 1.2rem;
+            max-width: 750px;
+            margin: 0 auto 4rem auto;
+            color: var(--text-body);
+        }
+
+        .group-card {
+            max-width: 550px;
+            margin: 0 auto;
+            text-align: left;
+            border-top: 4px solid var(--accent-mint);
+        }
+
+        .group-header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid rgba(136, 146, 176, 0.2); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+        .group-name { font-size: 1.5rem; color: var(--text-white); font-weight: 700; }
+        .uni-name { color: var(--accent-mint); font-family: 'Inter', monospace; font-size: 0.9rem; }
+        
+        .student-item { display: flex; align-items: center; margin-bottom: 0.8rem; font-size: 1rem; color: var(--text-white); }
+        .student-item i { width: 30px; color: var(--accent-mint); text-align: center; margin-right: 10px; }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 4rem 2rem; }
+        section { margin-bottom: 6rem; page-break-inside: avoid; }
+
+        .section-header { margin-bottom: 3rem; border-left: 5px solid var(--accent-mint); padding-left: 2rem; }
+        .section-number { font-family: 'Inter', monospace; color: var(--accent-mint); font-size: 1.2rem; display: block; margin-bottom: 0.5rem; }
+        .section-title { font-size: 2.5rem; color: var(--text-white); line-height: 1.2; }
+
+        .long-text {
+            text-align: justify;
+            margin-bottom: 2rem;
+        }
+        .long-text p { margin-bottom: 1.5rem; }
+
+        .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; }
+        .comp-card { padding: 2rem; border-radius: 12px; height: 100%; border: 1px solid transparent; }
+        .comp-card.old { background: rgba(136, 146, 176, 0.05); border-color: rgba(136, 146, 176, 0.2); }
+        .comp-card.new { background: rgba(100, 255, 218, 0.05); border-color: var(--accent-mint); position: relative; overflow: hidden; }
+        .comp-card.new::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: var(--accent-mint); }
+        
+        .comp-card h3 { margin-bottom: 1rem; display: flex; align-items: center; font-size: 1.2rem; }
+        .comp-card ul { padding-left: 1.2rem; }
+        .comp-card li { margin-bottom: 0.8rem; font-size: 0.95rem; }
+
+        .niche-diagram {
+            display: flex; justify-content: center; align-items: center; gap: 3rem; flex-wrap: wrap; margin: 3rem 0;
+            page-break-inside: avoid;
+        }
+        .circle-wrapper { text-align: center; }
+        .circle {
+            width: 180px; height: 180px; border-radius: 50%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            border: 2px dashed #8892b0; color: #8892b0; margin-bottom: 1rem; 
+        }
+        .circle.active { border: 2px solid var(--accent-mint); color: var(--text-white); box-shadow: 0 0 40px rgba(100, 255, 218, 0.15); background: rgba(100, 255, 218, 0.02); }
+        .circle i { font-size: 2.5rem; margin-bottom: 10px; }
+
+        .strategy-timeline { position: relative; padding-left: 2rem; margin-top: 2rem; border-left: 2px solid rgba(136, 146, 176, 0.2); }
+        .strategy-item { position: relative; margin-bottom: 3rem; page-break-inside: avoid; }
+        .strategy-item::before { content: ''; position: absolute; left: -2.6rem; top: 0.5rem; width: 1rem; height: 1rem; background: var(--bg-deep); border: 2px solid var(--accent-mint); border-radius: 50%; z-index: 1; }
+        .strategy-title { color: var(--accent-mint); font-size: 1.3rem; margin-bottom: 0.5rem; display: block; font-weight: 700; }
+
+        .conclusion-block {
+            display: grid; grid-template-columns: 60px 1fr; gap: 1.5rem; margin-bottom: 2.5rem;
+            page-break-inside: avoid;
+        }
+        .icon-box {
+            width: 60px; height: 60px; background: rgba(100, 255, 218, 0.1); border-radius: 12px;
+            display: flex; justify-content: center; align-items: center; color: var(--accent-mint); font-size: 1.8rem;
+        }
+        
+        .ref-apa { padding-left: 2rem; text-indent: -2rem; margin-bottom: 1rem; color: var(--text-body); font-size: 0.95rem; }
+
+        @media (max-width: 768px) {
+            .main-title { font-size: 3.5rem; }
+            .comparison-grid { grid-template-columns: 1fr; }
+            .niche-diagram { flex-direction: column; }
+            .conclusion-block { grid-template-columns: 1fr; }
+            .icon-box { margin-bottom: 1rem; }
+        }
+        
+        /* Ajustes específicos para impresión */
+        @media print {
+            body { background-color: var(--bg-deep) !important; -webkit-print-color-adjust: exact; }
+            .glass-panel { break-inside: avoid; }
+            a { text-decoration: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="hero">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+
+        <div class="hero-content">
+            <span class="course-badge">SC-905 Formulación y Evaluación de Proyectos TIC</span>
+            <h1 class="main-title">Internet of Behaviors<br><span>(IoB)</span></h1>
+
+            <div class="group-card glass-panel">
+                <div class="group-header">
+                    <span class="group-name">GRUPO 3</span>
+                    <span class="uni-name">Universidad Fidélitas</span>
+                </div>
+				<div class="student-item"><i class="fas fa-code-branch"></i> Ana González Gutiérrez</div>
+                <div class="student-item"><i class="fas fa-code-branch"></i> Ariana Sanabria Robles</div>
+                <div class="student-item"><i class="fas fa-code-branch"></i> Bryan Andrés Dávila Méndez</div>
+                <div class="student-item"><i class="fas fa-code-branch"></i> Camila Ulloa Gómez</div>
+                <div class="student-item"><i class="fas fa-code-branch"></i> Mariana Ulate Campos</div>
+                <div class="student-item"><i class="fas fa-code-branch"></i> Samuel Francisco Retana Brenes</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <section id="introduccion">
+            <div class="section-header">
+                <span class="section-number">01.</span>
+                <h2 class="section-title">Definición y cambio de paradigma</h2>
+            </div>
+            
+            <div class="glass-panel long-text">
+                <p>
+                    El <strong>internet del comportamiento (IoB)</strong> representa un avance evolutivo crítico sobre el Internet de las Cosas (IoT). Mientras que el IoT se ha centrado históricamente en la interconexión de dispositivos y la recolección de datos <em>pasivos</em> (temperatura, ubicación, estado operativo), el IoB da un salto cualitativo al integrar estos flujos de datos masivos con la ciencia del comportamiento humano. El IoB no solo busca responder a la pregunta <em>¿Qué está haciendo el usuario?</em>, sino profundizar en el <em>¿Por qué lo hace?</em> y, lo que es más estratégico para la gestión de proyectos, <em>¿Cómo podemos influir en su próxima acción?</em>.
+                </p>
+                <p>
+                    En <strong>Gestión de Proyectos TIC</strong>, la implementación del IoB significa el fin de la <em>era de la suposición</em>. Tradicionalmente, la ingeniería de requisitos y la formulación de proyectos se basan en hipótesis estáticas y estudios de mercado que a menudo reflejan intenciones idealizadas del usuario. El IoB proporciona a los Directores de Proyectos una fuente continua de <em>inteligencia conductual factual</em>. Esto permite a las organizaciones transitar de un modelo de desarrollo reactivo a uno <strong>proactivo y predictivo</strong>.
+                </p>
+                <p>
+                    El valor central que aporta el IoB radica en cerrar el ciclo de retroalimentación. Al analizar el <em>polvo digital</em> que dejan los usuarios (patrones de navegación, datos biométricos de wearables, interacciones en redes sociales), los sistemas pueden detectar fricciones en la experiencia del usuario antes de que se conviertan en quejas formales. Esto permite al equipo del proyecto ajustar el alcance, el diseño o la funcionalidad de manera dinámica, asegurando que el producto final se alinee con las necesidades reales y a menudo subconscientes del mercado.
+                </p>
+            </div>
+        </section>
+
+        <section id="demanda">
+            <div class="section-header">
+                <span class="section-number">02.</span>
+                <h2 class="section-title">Evolución del análisis de demanda</h2>
+            </div>
+
+            <div class="glass-panel long-text">
+                <p>
+                    Según lo estudiado en la <strong>semana 2</strong>, el análisis de demanda es fundamental para determinar la viabilidad de un proyecto. Sin embargo, los métodos tradicionales sufren de sesgos inherentes. Las encuestas y los grupos focales (Focus Groups) dependen de lo que los usuarios <em>dicen</em> que harán. Existe una brecha psicológica documentada entre la intención declarada (sí, compraría productos ecológicos) y la acción real (compro lo más barato).
+                </p>
+                <p>
+                    El IoB soluciona este problema sustituyendo la opinión subjetiva por la <strong>evidencia conductual irrefutable</strong>. No pregunta al usuario qué quiere, observa lo que el usuario hace. A continuación, se detalla la comparación entre ambos modelos:
+                </p>
+
+                <div class="comparison-grid">
+                    <div class="comp-card old">
+                        <h3><i class="far fa-file-alt" style="margin-right: 10px;"></i> Modelo Tradicional</h3>
+                        <ul>
+                            <li><strong>Datos declarativos:</strong> Sujetos al <em>sesgo de deseabilidad social</em>. Los usuarios mienten o idealizan sus respuestas.</li>
+                            <li><strong>Latencia alta:</strong> Los estudios de mercado son <em>fotos</em> del pasado. Entre la recolección y el análisis, el mercado cambia.</li>
+                            <li><strong>Muestreo limitado:</strong> Se basa en subconjuntos de población que pueden no ser estadísticamente representativos.</li>
+                        </ul>
+                    </div>
+                    <div class="comp-card new">
+                        <h3><i class="fas fa-brain" style="margin-right: 10px;"></i> Modelo IoB</h3>
+                        <ul>
+                            <li><strong>Datos factuales:</strong> Rastrea interacciones reales (tiempo en pantalla, rutas GPS, biometría). La conducta no miente.</li>
+                            <li><strong>Tiempo real:</strong> La demanda se monitorea en vivo. Si un evento viral cambia la tendencia, el proyecto lo detecta al instante.</li>
+                            <li><strong>Predicción algorítmica:</strong> Utiliza IA para prever picos de demanda basados en patrones de comportamiento previos.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="nicho">
+            <div class="section-header">
+                <span class="section-number">03.</span>
+                <h2 class="section-title">Redefinición del nicho de mercado</h2>
+            </div>
+
+            <div class="glass-panel long-text">
+                <p>
+                    La segmentación clásica (vista en la <strong>semana 3</strong>) agrupa a los usuarios en bloques demográficos estáticos: edad, género, ubicación o ingresos. El IoB revela que esta aproximación es insuficiente en la economía digital actual. Dos personas del mismo perfil demográfico (ej: hombres de 30 años en San José) pueden tener comportamientos radicalmente opuestos.
+                </p>
+                <p>
+                    El IoB permite pasar de la demografía a la <strong>psicografía contextual</strong>, dando lugar al concepto del <em>segmento de uno</em>. Un proyecto IoB no apunta a grupos, apunta a comportamientos. Además, introduce la noción de <strong>nichos fluidos</strong>: un usuario puede cambiar de segmento varias veces al día según su contexto (modo trabajo vs. modo ocio).
+                </p>
+            </div>
+
+            <div class="niche-diagram">
+                <div class="circle-wrapper">
+                    <div class="circle">
+                        <i class="fas fa-users"></i>
+                        <strong>Demográfico</strong>
+                    </div>
+                    <p style="font-size: 0.9rem; margin-top: 10px; color: #8892b0;">Estático y general<br>(Tradicional)</p>
+                </div>
+                
+                <i class="fas fa-arrow-right" style="font-size: 2rem; color: var(--accent-mint); opacity: 0.5;"></i>
+
+                <div class="circle-wrapper">
+                    <div class="circle active">
+                        <i class="fas fa-fingerprint"></i>
+                        <strong>Conductual</strong>
+                    </div>
+                    <p style="font-size: 0.9rem; margin-top: 10px; color: var(--accent-mint);">Dinámico y contextual<br>(IoB)</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="estrategias">
+            <div class="section-header">
+                <span class="section-number">04.</span>
+                <h2 class="section-title">Estrategias de introducción y marketing</h2>
+            </div>
+
+            <div class="glass-panel">
+                <p class="long-text">
+                    Las estrategias de introducción al mercado y el marketing mix <strong>(semana 4)</strong> se optimizan drásticamente. El marketing tradicional es reactivo (espera a que el usuario busque), mientras que el IoB es <strong>proactivo y predictivo</strong>.
+                </p>
+
+                <div class="strategy-timeline">
+                    <div class="strategy-item">
+                        <span class="strategy-title">1. Estrategia "glocal" automatizada</span>
+                        <p>
+                            La globalización tradicional requiere costosos estudios culturales. Con el IoB, las empresas pueden realizar pruebas A/B conductuales masivas a nivel mundial. El análisis de sentimiento y uso real permite detectar qué características funcionan en Japón versus Brasil sin despliegues físicos, permitiendo una adaptación local instantánea.
+                        </p>
+                    </div>
+
+                    <div class="strategy-item">
+                        <span class="strategy-title">2. Marketing predictivo (Anticipación)</span>
+                        <p>
+                            Al integrar datos IoT, el sistema predice una necesidad antes de que el usuario sea consciente. <em>Ejemplo:</em> Un auto conectado detecta desgaste en frenos y, cruzando datos con la agenda del usuario, sugiere una cita en el taller con descuento antes de que ocurra la falla. La venta se cierra proactivamente.
+                        </p>
+                    </div>
+
+                    <div class="strategy-item">
+                        <span class="strategy-title">3. Precios dinámicos conductuales</span>
+                        <p>
+                            Más allá de la oferta y demanda, el IoB ajusta precios según la <em>disposición a pagar</em> del individuo en ese momento exacto, basándose en su urgencia, ubicación y lealtad histórica, maximizando el margen de beneficio del proyecto.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="conclusiones">
+            <div class="section-header">
+                <span class="section-number">05.</span>
+                <h2 class="section-title">Conclusiones</h2>
+            </div>
+
+            <div class="glass-panel">
+                <p class="long-text" style="margin-bottom: 3rem;">
+                    Tras el análisis de la integración del Internet del Comportamiento (IoB) con los fundamentos de la gestión de proyectos, se presentan las siguientes conclusiones, las cuales sintetizan el impacto, las implicaciones estratégicas y los desafíos que surgen al incorporar analítica conductual en el ciclo de vida de los proyectos TIC.
+                </p>
+
+                <div class="conclusion-block">
+                    <div class="icon-box"><i class="fas fa-shield-alt"></i></div>
+                    <div>
+                        <h4 style="margin-bottom: 1rem;">Mitigación radical del riesgo</h4>
+                        <p>
+                            Concluimos que el IoB actúa como la herramienta definitiva para la reducción de incertidumbre en proyectos TIC. La causa principal de fracaso no suele ser técnica, sino la falta de ajuste al mercado <em>(Product-Market Fit)</em>. Al basar las decisiones de alcance en datos conductuales reales en lugar de suposiciones de los interesados, validamos hipótesis mucho antes, ahorrando recursos y evitando el desarrollo de funcionalidades que nadie utilizará.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="conclusion-block">
+                    <div class="icon-box"><i class="fas fa-balance-scale"></i></div>
+                    <div>
+                        <h4 style="margin-bottom: 1rem;">El desafío ético y la privacidad</h4>
+                        <p>
+                            Determinamos que la mayor barrera para la adopción del IoB es ética, no tecnológica. La capacidad de influir en el comportamiento humano roza la manipulación. Para que un proyecto IoB sea sostenible, debe incorporar la <em>privacidad por diseño</em> y transparencia total. Sin la confianza del usuario, la recolección de datos se detiene y el modelo colapsa.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="conclusion-block">
+                    <div class="icon-box"><i class="fas fa-rocket"></i></div>
+                    <div>
+                        <h4 style="margin-bottom: 1rem;">Ventaja competitiva por hiper-personalización</h4>
+                        <p>
+                            En mercados saturados <em>(océanos rojos)</em>, la competencia por precio es insostenible. El IoB permite crear <em>océanos azules</em> mediante la oferta de experiencias tan personalizadas que la competencia se vuelve irrelevante. La capacidad de un sistema para adaptarse al contexto del usuario en tiempo real es el nuevo estándar de calidad en la industria del software.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="conclusion-block">
+                    <div class="icon-box"><i class="fas fa-user-tie"></i></div>
+                    <div>
+                        <h4 style="margin-bottom: 1rem;">Evolución del Rol del Project Manager</h4>
+                        <p>
+                            Finalmente, el perfil del gestor de proyectos debe evolucionar. Ya no basta con gestionar cronogramas (Gantt) y presupuestos. El PM moderno debe tener alfabetización de datos <em>(Data Literacy)</em> y conocimientos básicos de psicología conductual para interpretar los patrones que revela el IoB y traducirlos en requisitos técnicos efectivos.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="referencias">
+            <div class="section-header">
+                <h2 class="section-title" style="font-size: 1.8rem;">Referencias bibliográficas</h2>
+            </div>
+            
+            <div class="glass-panel" style="padding: 3rem;">
+                <div class="ref-apa">
+                    BMC Software. (2021). <em>Internet of Behavior (IoB) Explained: Examples, Benefits & Uses</em>. BMC Blogs. <a href="https://www.bmc.com/blogs/iob-internet-of-behavior/" target="_blank">https://www.bmc.com/blogs/iob-internet-of-behavior/</a>
+                </div>
+                <div class="ref-apa">
+                    European Parliamentary Research Service (EPRS). (2015). <em>Internet of things and behaviors: Ethical considerations and policy challenges</em> <a href="https://www.europarl.europa.eu/RegData/etudes/BRIE/2015/557012/EPRS_BRI(2015)557012_EN.pdf" target="_blank">https://www.europarl.europa.eu/RegData/etudes/BRIE/2015/557012/EPRS_BRI(2015)557012_EN.pdf</a>
+                </div>
+                <div class="ref-apa">
+                    Forbes Technology Council. (2021, 30 de agosto). The Internet Of Behavior: Smarter Technology’s Next Frontier Is Our Human Experience. <em>Forbes</em>. <a href="https://www.forbes.com/councils/forbesbusinessdevelopmentcouncil/2021/08/30/the-internet-of-behavior-smarter-technologys-next-frontier-is-our-human-experience/" target="_blank">https://www.forbes.com/councils/forbesbusinessdevelopmentcouncil/2021/08/30/the-internet-of-behavior-smarter-technologys-next-frontier-is-our-human-experience/</a>
+                </div>
+                <div class="ref-apa">
+                    Gartner. (2020, 19 de octubre). <em>Gartner Identifies the Top Strategic Technology Trends for 2021</em> [Comunicado de prensa]. <a href="https://www.gartner.com/en/newsroom/press-releases/2020-10-19-gartner-identifies-the-top-strategic-technology-trends-for-2021" target="_blank">https://www.gartner.com/en/newsroom/press-releases/2020-10-19-gartner-identifies-the-top-strategic-technology-trends-for-2021</a>
+                </div>
+                <div class="ref-apa">
+                    Javaid, M., Haleem, A., Singh, R. P., Khan, S., & Suman, R. (2022). Internet of Behaviors (IoB) and its role in digital marketing. <em>Sensors International, 3</em>, Artículo 100109. <a href="https://doi.org/10.1016/j.sintl.2021.100109" target="_blank">https://doi.org/10.1016/j.sintl.2021.100109</a>
+                </div>
+                <div class="ref-apa">
+                    TechTarget. (2025, 21 de julio). <em>What is IoT (internet of things)?</em>. IoT Agenda. <a href="https://www.techtarget.com/iotagenda/definition/Internet-of-Things-IoT" target="_blank">https://www.techtarget.com/iotagenda/definition/Internet-of-Things-IoT</a>
+                </div>
+                <div class="ref-apa">
+                    Universidad Fidélitas. (2025). <em>Material del Curso SC-905: Formulación y Evaluación de Proyectos TIC</em> (Semanas 2, 3 y 4) [PDF]. Campus Virtual. <a href="https://www.fidelitasvirtual.org/moodle3/my/" target="_blank">https://www.fidelitasvirtual.org/moodle3/my/</a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer style="text-align: center; padding: 4rem 2rem; border-top: 1px solid rgba(136, 146, 176, 0.1); color: var(--text-body);">
+        <p style="font-size: 0.9rem;">SC-905 Formulación y Evaluación de Proyectos TIC |  Grupo 3</p>
+    </footer>
+
+    </body>
+</html>
